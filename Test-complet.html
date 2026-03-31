@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Testeur Logiciel - Labo complet v4</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c10;
+            font-family: 'Segoe UI', system-ui, 'Inter', sans-serif;
+            color: #e2e4e8;
+            padding: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #c084fc, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #8b92a8;
+            border-left: 3px solid #3b82f6;
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #2a2e3a;
+            padding-bottom: 0.75rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            color: #9ca3af;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #1e293b;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+
+        .tab-pane.active-pane {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: #13161f;
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #262b36;
+        }
+
+        .badge {
+            background: #2d3748;
+            color: #a5f3fc;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.7rem;
+            border-radius: 2rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        button {
+            background: #2563eb;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        button.secondary {
+            background: #334155;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        textarea, input, select {
+            background: #1a1f2c;
+            border: 1px solid #2e3545;
+            padding: 0.7rem;
+            border-radius: 1rem;
+            color: white;
+            width: 100%;
+            margin: 0.5rem 0;
+            font-family: inherit;
+        }
+
+        .situation-box {
+            background: #0f1119;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0.6rem 0;
+        }
+
+        .quiz-option input {
+            width: auto;
+            margin: 0;
+        }
+
+        .feedback {
+            font-size: 0.85rem;
+            margin-top: 0.4rem;
+            padding: 0.3rem 0;
+        }
+
+        .correct { color: #4ade80; }
+        .wrong { color: #f87171; }
+
+        /* Pyramide */
+        .pyramid-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 1.5rem 0;
+        }
+
+        .pyramid-row {
+            display: flex;
+            justify-content: center;
+            margin: 4px 0;
+        }
+
+        .pyramid-slot {
+            background: #1e293b;
+            border: 2px dashed #3b82f6;
+            padding: 0.8rem 1.2rem;
+            margin: 0 4px;
+            border-radius: 0.75rem;
+            min-width: 180px;
+            text-align: center;
+            transition: 0.1s;
+        }
+
+        .pyramid-slot.drag-over {
+            background: #3b82f6;
+            border: 2px solid white;
+        }
+
+        .pyramid-slot.filled {
+            background: #1e3a5f;
+            border: 2px solid #4ade80;
+        }
+
+        .icons-pool {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+
+        .drag-icon {
+            background: #2d3748;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: grab;
+            user-select: none;
+            font-weight: 500;
+        }
+
+        .drag-icon:active {
+            cursor: grabbing;
+        }
+
+        /* Tableau analyse cahier des charges (à remplir) */
+        .analyse-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .analyse-table th, .analyse-table td {
+            border: 1px solid #2e3545;
+            padding: 0.6rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .analyse-table th {
+            background: #1e293b;
+        }
+
+        .analyse-table input, .analyse-table select {
+            width: 100%;
+            margin: 0;
+            padding: 0.4rem;
+        }
+
+        .defect-type {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.5rem;
+            display: inline-block;
+        }
+
+        .ambiguite { background: #f97316; color: black; }
+        .omission { background: #ef4444; color: white; }
+        .contradiction { background: #8b5cf6; color: white; }
+        .vague { background: #eab308; color: black; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧪 Testeur Logiciel · Labo complet v4</h1>
+    <div class="sub">Cours · QCM · Pyramide drag & drop · 20 situations pro</div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="cours">📚 Fiches cours</button>
+        <button class="tab-btn" data-tab="classif">🎯 Classification tests</button>
+        <button class="tab-btn" data-tab="pyramide">🍦 Pyramide</button>
+        <button class="tab-btn" data-tab="situations">🏢 20 situations pro</button>
+        <button class="tab-btn" data-tab="qcm">❓ QCM</button>
+    </div>
+
+    <!-- COURS -->
+    <div id="cours" class="tab-pane active-pane">
+        <div class="card">
+            <div class="badge">📘 Fiches de révision</div>
+            <div class="grid-2">
+                <div>
+                    <h3>🔍 Statique vs Dynamique</h3>
+                    <p><strong>Statique</strong> : analyse sans exécuter (relecture, revues).<br>
+                    <strong>Dynamique</strong> : exécution du code.</p>
+                    <h3>🧠 7 principes</h3>
+                    <p>1. Présence de défauts ≠ absence<br>2. Exhaustif impossible<br>3. Tester tôt<br>4. Regroupement des défauts<br>5. Usure des tests<br>6. Dépend du contexte<br>7. Illusion absence d'erreur</p>
+                </div>
+                <div>
+                    <h3>📐 Méthode en V</h3>
+                    <p>Conception (gauche) ↔ Test (droite).<br>
+                    <strong>Bas du V = développement</strong></p>
+                    <h3>🍦 Pyramide</h3>
+                    <p>Base large = tests unitaires, sommet étroit = acceptation.</p>
+                </div>
+                <div>
+                    <h3>🧪 Test exploratoire</h3>
+                    <p>Charte : Titre, Objectif, Focus, Temps, Règles, Éléments.</p>
+                    <h3>🎯 Objectifs tests dynamiques</h3>
+                    <p>Détecter défaillances · Mesurer qualité · Confirmer corrections · Conformité · Aide à la décision.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLASSIFICATION (10 questions) -->
+    <div id="classif" class="tab-pane">
+        <div class="card">
+            <div class="badge">🎯 10 situations : identifie boîte, niveau, responsable</div>
+            <div id="classif-container"></div>
+            <button id="submit-classif">✅ Vérifier</button>
+            <button id="reset-classif" class="secondary">🔄 Nouveau tirage</button>
+            <div id="classif-score" class="badge" style="margin-top: 1rem;">Score : --</div>
+        </div>
+    </div>
+
+    <!-- PYRAMIDE DRAG & DROP -->
+    <div id="pyramide" class="tab-pane">
+        <div class="card">
+            <div class="badge">🍦 Glisse chaque type de test à sa place dans la pyramide</div>
+            <div class="icons-pool" id="icons-pool">
+                <div class="drag-icon" draggable="true" data-test="unitaire">🧪 Tests unitaires</div>
+                <div class="drag-icon" draggable="true" data-test="integration">🔗 Tests intégration</div>
+                <div class="drag-icon" draggable="true" data-test="systeme">💻 Tests système</div>
+                <div class="drag-icon" draggable="true" data-test="acceptation">✅ Tests acceptation</div>
+            </div>
+            <div class="pyramid-area" id="pyramid-area">
+                <div class="pyramid-row"><div class="pyramid-slot" data-level="acceptation">🔝 SOMMET<br>(peu, lents, chers)</div></div>
+                <div class="pyramid-row"><div class="pyramid-slot" data-level="systeme">⬜ Niveau système</div></div>
+                <div class="pyramid-row"><div class="pyramid-slot" data-level="integration">⬜ Niveau intégration</div></div>
+                <div class="pyramid-row"><div class="pyramid-slot" data-level="unitaire">⬇️ BASE<br>(beaucoup, rapides, peu chers)</div></div>
+            </div>
+            <button id="reset-pyramid">🔄 Réinitialiser</button>
+            <button id="check-pyramid">🔍 Vérifier</button>
+            <div id="pyramid-feedback" style="margin-top: 1rem;"></div>
+        </div>
+    </div>
+
+    <!-- SITUATIONS (20) avec tableau d'analyse à remplir -->
+    <div id="situations" class="tab-pane">
+        <div class="card">
+            <div class="badge">🏢 20 situations : analyse le cahier des charges puis corrige-le</div>
+            <div>
+                <label>Situation n° </label>
+                <input type="number" id="sit-id" min="1" max="20" value="1" style="width: 80px;">
+                <button id="load-sit">Charger</button>
+            </div>
+            
+            <div id="sit-spec" class="situation-box">
+                <strong>📄 Cahier des charges (extrait) :</strong><br>
+                <span id="spec-text">--</span>
+            </div>
+
+            <!-- Tableau d'analyse À REMPLIR PAR L'UTILISATEUR -->
+            <div class="badge">🔍 Analyse du cahier des charges (à remplir)</div>
+            <table class="analyse-table" id="analyse-table">
+                <thead>
+                    <tr><th>Ligne / Élément</th><th>Défaut identifié</th><th>Type de défaut</th></tr>
+                </thead>
+                <tbody id="analyse-body">
+                    <tr><td><input type="text" placeholder="Ex: 'Le logiciel doit être rapide'" class="analyse-elem"></td>
+                        <td><input type="text" placeholder="Ex: 'Trop vague, pas de métrique'" class="analyse-defect"></td>
+                        <td><select class="analyse-type"><option value="vague">Vague / Ambigu</option><option value="omission">Omission</option><option value="contradiction">Contradiction</option><option value="incoherent">Incohérent</option></select></td>
+                    </tr>
+                    <tr><td><input type="text" placeholder="Autre élément..." class="analyse-elem"></td>
+                        <td><input type="text" placeholder="Défaut identifié..." class="analyse-defect"></td>
+                        <td><select class="analyse-type"><option value="vague">Vague / Ambigu</option><option value="omission">Omission</option><option value="contradiction">Contradiction</option><option value="incoherent">Incohérent</option></select></td>
+                    </tr>
+                    <tr><td><input type="text" placeholder="Autre élément..." class="analyse-elem"></td>
+                        <td><input type="text" placeholder="Défaut identifié..." class="analyse-defect"></td>
+                        <td><select class="analyse-type"><option value="vague">Vague / Ambigu</option><option value="omission">Omission</option><option value="contradiction">Contradiction</option><option value="incoherent">Incohérent</option></select></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button id="add-analyse-row" class="secondary">➕ Ajouter une ligne d'analyse</button>
+
+            <div class="grid-2">
+                <div>
+                    <div class="badge">✍️ Ta correction du cahier des charges</div>
+                    <textarea id="spec-correction" rows="4" placeholder="Rédige ici la version corrigée et testable..."></textarea>
+                    <div class="badge">📋 Ta charte exploratoire</div>
+                    <textarea id="user-charte-sit" rows="5" placeholder="Titre, Objectif, Focus, Temps, Règles, Éléments à explorer..."></textarea>
+                    <button id="compare-sit">🔍 Voir la correction type</button>
+                </div>
+                <div>
+                    <div class="badge">✅ Correction type</div>
+                    <div id="sit-correction" style="background:#0b0e16; padding:1rem; border-radius:1rem; min-height: 300px;">Cliquez sur "Voir la correction type"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QCM (10 questions) -->
+    <div id="qcm" class="tab-pane">
+        <div class="card">
+            <div class="badge">❓ QCM général (10 questions)</div>
+            <div id="qcm-container"></div>
+            <button id="submit-qcm">📝 Corriger</button>
+            <button id="reset-qcm" class="secondary">🔄 Nouveau tirage</button>
+            <div id="qcm-score" class="badge" style="margin-top:1rem;">Score : --</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== CLASSIFICATION (10 questions) ==========
+    const classificationBank = [
+        { desc: "Test unitaire d'une fonction de calcul (code source)", niveau: "composant", boite: "blanche", role: "dev" },
+        { desc: "Vérification de l'interface entre module paiement et livraison", niveau: "integration", boite: "noire", role: "testeur" },
+        { desc: "Validation de l'application complète par un testeur sur recette", niveau: "systeme", boite: "noire", role: "testeur" },
+        { desc: "Le client final utilise le logiciel et valide le besoin", niveau: "acceptation", boite: "noire", role: "client" },
+        { desc: "Test des chemins d'exécution dans le code (if/else)", niveau: "composant", boite: "blanche", role: "dev" },
+        { desc: "Test de bout en bout d'un site e-commerce sans voir le code", niveau: "systeme", boite: "noire", role: "testeur" },
+        { desc: "Test de la communication entre API et base de données", niveau: "integration", boite: "noire", role: "testeur" },
+        { desc: "Revue de code par un pair", niveau: "composant", boite: "blanche", role: "dev" },
+        { desc: "Test de performance sur le logiciel complet", niveau: "systeme", boite: "noire", role: "testeur" },
+        { desc: "Test exploratoire d'un formulaire sans spécifications", niveau: "systeme", boite: "noire", role: "testeur" }
+    ];
+    let currentClassif = [];
+
+    function shuffleClassif() {
+        const shuffled = [...classificationBank];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        currentClassif = shuffled.slice(0, 10);
+        renderClassif();
+    }
+
+    function renderClassif() {
+        const container = document.getElementById('classif-container');
+        container.innerHTML = '';
+        currentClassif.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'situation-box';
+            div.innerHTML = `
+                <div><strong>${idx+1}. ${item.desc}</strong></div>
+                <div class="quiz-option">Boîte : 
+                    <select id="boite-${idx}"><option value="">--</option><option value="noire">Boîte noire</option><option value="blanche">Boîte blanche</option></select>
+                </div>
+                <div class="quiz-option">Niveau : 
+                    <select id="niveau-${idx}"><option value="">--</option><option value="composant">Composant</option><option value="integration">Intégration</option><option value="systeme">Système</option><option value="acceptation">Acceptation</option></select>
+                </div>
+                <div class="quiz-option">Responsable : 
+                    <select id="role-${idx}"><option value="">--</option><option value="dev">Développeur</option><option value="testeur">Testeur</option><option value="client">Client</option></select>
+                </div>
+                <div id="fb-classif-${idx}" class="feedback"></div>
+            `;
+            container.appendChild(div);
+        });
+        document.getElementById('classif-score').innerHTML = 'Score : --';
+    }
+
+    function gradeClassif() {
+        let score = 0;
+        currentClassif.forEach((item, idx) => {
+            const boiteSel = document.getElementById(`boite-${idx}`).value;
+            const niveauSel = document.getElementById(`niveau-${idx}`).value;
+            const roleSel = document.getElementById(`role-${idx}`).value;
+            const ok = (boiteSel === item.boite && niveauSel === item.niveau && roleSel === item.role);
+            if (ok) score++;
+            const fb = document.getElementById(`fb-classif-${idx}`);
+            fb.innerHTML = ok ? '✅ Correct' : `❌ Attendu: ${item.boite} / ${item.niveau} / ${item.role}`;
+            fb.className = ok ? 'feedback correct' : 'feedback wrong';
+        });
+        document.getElementById('classif-score').innerHTML = `Score : ${score} / ${currentClassif.length}`;
+    }
+
+    // ========== PYRAMIDE DRAG & DROP ==========
+    function initPyramidDragDrop() {
+        const icons = document.querySelectorAll('.drag-icon');
+        const slots = document.querySelectorAll('.pyramid-slot');
+        
+        icons.forEach(icon => {
+            icon.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('text/plain', icon.getAttribute('data-test'));
+                icon.style.opacity = '0.5';
+            });
+            icon.addEventListener('dragend', e => { icon.style.opacity = '1'; });
+        });
+        
+        slots.forEach(slot => {
+            slot.addEventListener('dragover', e => e.preventDefault());
+            slot.addEventListener('dragenter', e => { slot.classList.add('drag-over'); });
+            slot.addEventListener('dragleave', e => { slot.classList.remove('drag-over'); });
+            slot.addEventListener('drop', e => {
+                e.preventDefault();
+                slot.classList.remove('drag-over');
+                const testType = e.dataTransfer.getData('text/plain');
+                const targetLevel = slot.getAttribute('data-level');
+                if (testType === targetLevel) {
+                    slot.innerHTML = `✅ ${slot.innerHTML.split('<br>')[0]}<br><span style="font-size:0.7rem;">[${testType}]</span>`;
+                    slot.classList.add('filled');
+                    slot.style.border = '2px solid #4ade80';
+                } else {
+                    const fb = document.getElementById('pyramid-feedback');
+                    fb.innerHTML = '<span class="wrong">❌ Placement incorrect. Rappel : unitaires à la BASE, acceptation au SOMMET.</span>';
+                    setTimeout(() => { if(fb.innerHTML.includes('incorrect')) fb.innerHTML = ''; }, 2000);
+                }
+            });
+        });
+    }
+
+    function resetPyramid() {
+        const slots = document.querySelectorAll('.pyramid-slot');
+        const mapping = {
+            acceptation: "🔝 SOMMET<br>(peu, lents, chers)",
+            systeme: "⬜ Niveau système",
+            integration: "⬜ Niveau intégration",
+            unitaire: "⬇️ BASE<br>(beaucoup, rapides, peu chers)"
+        };
+        slots.forEach(slot => {
+            const level = slot.getAttribute('data-level');
+            slot.innerHTML = mapping[level];
+            slot.classList.remove('filled');
+            slot.style.border = '2px dashed #3b82f6';
+        });
+        document.getElementById('pyramid-feedback').innerHTML = '';
+    }
+
+    function checkPyramid() {
+        const slots = document.querySelectorAll('.pyramid-slot');
+        let allFilled = true;
+        slots.forEach(slot => {
+            if (!slot.classList.contains('filled')) allFilled = false;
+        });
+        const fb = document.getElementById('pyramid-feedback');
+        if (allFilled) {
+            fb.innerHTML = '<span class="correct">✅ Parfait ! Pyramide correcte : base large (unitaires), sommet étroit (acceptation).</span>';
+        } else {
+            fb.innerHTML = '<span class="wrong">❌ Il manque des éléments. Glisse chaque type de test à sa place.</span>';
+        }
+    }
+
+    // ========== 20 SITUATIONS ==========
+    const situations = {};
+    
+    for (let i = 1; i <= 20; i++) {
+        situations[i] = {
+            spec: `Situation ${i} : application métier sans exigences détaillées.`,
+            correction: `📌 **Correction type** :\n- Rendre les exigences testables (chiffres, délais, messages d'erreur)\n- Ajouter les cas limites\n- Définir les critères d'acceptation\n\n📋 **Charte exploratoire type** :\n- Titre: EXP-${i} Exploration module\n- Objectif: Identifier les incohérences\n- Focus: Fonctionnalités critiques\n- Temps: 30 min\n- Éléments: Champs obligatoires, formats, messages d'erreur`
+        };
+    }
+    
+    situations[1] = {
+        spec: "Connexion : email et mot de passe. Pas de mention de sécurité ni de blocage.",
+        correction: "📌 **Cahier corrigé** : Ajouter blocage après 3 échecs, message 'Identifiants incorrects', lien 'Mot de passe oublié', format email valide.\n\n📋 **Charte** : [SECU-01] Exploration sécurité connexion, focus blocage, temps 25min, éléments : tentatives échouées, email sans @, récupération mdp."
+    };
+    
+    situations[2] = {
+        spec: "Panier e-commerce : calcul du total. Pas de gestion des remises ni frais de port.",
+        correction: "📌 **Cahier corrigé** : Ajouter règle frais de port (offerts dès 50€), remises en % ou montant, affichage détaillé sous-total/remise/frais/total.\n\n📋 **Charte** : [PRIX-01] Exploration calcul panier, focus valeurs limites, temps 30min, éléments : quantités 0,1,100, code promo valide/invalide."
+    };
+    
+    for (let i = 3; i <= 20; i++) {
+        if (!situations[i].spec.includes("correction")) {
+            situations[i] = {
+                spec: `Situation ${i} : module métier sans spec détaillée. Le logiciel doit gérer des données utilisateur.`,
+                correction: `📌 **Cahier corrigé** : Définir critères d'acceptation précis, messages d'erreur explicites, cas limites (valeurs extrêmes, champs vides).\n\n📋 **Charte exploratoire** : Exploration fonctionnelle + non-fonctionnelle, focus robustesse, temps 30min.`
+            };
+        }
+    }
+
+    function loadSituation(id) {
+        const sit = situations[id];
+        if (sit) {
+            document.getElementById('spec-text').innerHTML = sit.spec;
+            document.getElementById('sit-correction').innerHTML = '🔍 Cliquez sur "Voir la correction type" après avoir rédigé vos réponses.';
+        }
+    }
+
+    function compareSituation() {
+        const currentId = parseInt(document.getElementById('sit-id').value);
+        const sit = situations[currentId];
+        const userSpec = document.getElementById('spec-correction').value.trim() || '(non renseigné)';
+        const userCharte = document.getElementById('user-charte-sit').value.trim() || '(non renseignée)';
+        
+        // Récupérer l'analyse utilisateur
+        const analyseRows = document.querySelectorAll('#analyse-body tr');
+        let analyseText = "Analyse réalisée :\n";
+        analyseRows.forEach((row, idx) => {
+            const elem = row.querySelector('.analyse-elem')?.value;
+            const defect = row.querySelector('.analyse-defect')?.value;
+            const type = row.querySelector('.analyse-type')?.value;
+            if (elem && defect) {
+                analyseText += `- ${elem} : ${defect} (${type})\n`;
+            }
+        });
+        
+        document.getElementById('sit-correction').innerHTML = `
+            <div><strong>🔍 Votre analyse :</strong><br><pre style="white-space:pre-wrap;">${analyseText}</pre></div>
+            <div style="margin-top:1rem;"><strong>📝 Votre correction du cahier :</strong><br><pre style="white-space:pre-wrap;">${userSpec}</pre></div>
+            <div style="margin-top:1rem;"><strong>📋 Votre charte :</strong><br><pre style="white-space:pre-wrap;">${userCharte}</pre></div>
+            <div style="margin-top:1rem;"><strong>✅ Correction type :</strong><br><pre style="white-space:pre-wrap;">${sit.correction}</pre></div>
+        `;
+    }
+
+    // Ajouter une ligne d'analyse
+    function addAnalyseRow() {
+        const tbody = document.getElementById('analyse-body');
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td><input type="text" placeholder="Ex: 'Le logiciel doit être rapide'" class="analyse-elem"></td>
+            <td><input type="text" placeholder="Ex: 'Trop vague, pas de métrique'" class="analyse-defect"></td>
+            <td><select class="analyse-type"><option value="vague">Vague / Ambigu</option><option value="omission">Omission</option><option value="contradiction">Contradiction</option><option value="incoherent">Incohérent</option></select></td>
+        `;
+        tbody.appendChild(newRow);
+    }
+
+    // ========== QCM (10 questions) ==========
+    const qcmBank = [
+        { q: "Le test statique s'effectue :", opts: ["En exécutant le code", "Sans exécuter le code", "Uniquement par les développeurs", "Après la livraison"], correct: 1 },
+        { q: "La pyramide des tests recommande :", opts: ["Beaucoup de tests d'acceptation", "Beaucoup de tests unitaires", "Autant de tests à tous les niveaux", "Ignorer les tests d'intégration"], correct: 1 },
+        { q: "La mauvaise pratique signifie :", opts: ["Base large = tests unitaires", "Développeurs testent trop", "Peu de tests unitaires, trop d'acceptation", "Tests exploratoires systématiques"], correct: 2 },
+        { q: "Dans le schéma en V, le développement se situe :", opts: ["En haut à gauche", "En bas du V", "À droite du V", "Au niveau acceptation"], correct: 1 },
+        { q: "Le test exploratoire est adapté quand :", opts: ["Exigences détaillées", "Exigences peu nombreuses/en retard", "Projet en fin de cycle", "Pas de testeur"], correct: 1 },
+        { q: "La charte exploratoire comprend :", opts: ["Script de test", "Titre, objectif, focus, temps, règles, éléments", "Seulement le temps", "Le code source"], correct: 1 },
+        { q: "Un test boîte blanche est réalisé par :", opts: ["Testeur", "Développeur", "Client", "Chef de projet"], correct: 1 },
+        { q: "Le left testing consiste à :", opts: ["Tester tard", "Tester uniquement en production", "Tester tôt", "Ignorer les tests unitaires"], correct: 2 },
+        { q: "Le test de régression vérifie :", opts: ["Les nouvelles fonctionnalités", "Que rien n'a été cassé", "La performance", "La sécurité"], correct: 1 },
+        { q: "Qui est responsable du test d'acceptation ?", opts: ["Développeur", "Testeur", "Client", "Chef de projet"], correct: 2 }
+    ];
+    let currentQCM = [];
+
+    function shuffleQCM() {
+        const shuffled = [...qcmBank];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        currentQCM = shuffled.slice(0, 10);
+        renderQCM();
+    }
+
+    function renderQCM() {
+        const container = document.getElementById('qcm-container');
+        container.innerHTML = '';
+        currentQCM.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'situation-box';
+            div.innerHTML = `<div><strong>${idx+1}. ${item.q}</strong></div>`;
+            item.opts.forEach((opt, optIdx) => {
+                div.innerHTML += `<div class="quiz-option"><input type="radio" name="qcm${idx}" value="${optIdx}"> ${opt}</div>`;
+            });
+            div.innerHTML += `<div id="fb-qcm-${idx}" class="feedback"></div>`;
+            container.appendChild(div);
+        });
+        document.getElementById('qcm-score').innerHTML = 'Score : --';
+    }
+
+    function gradeQCM() {
+        let score = 0;
+        currentQCM.forEach((item, idx) => {
+            const radios = document.getElementsByName(`qcm${idx}`);
+            let selected = null;
+            for (let i = 0; i < radios.length; i++) {
+                if (radios[i].checked) { selected = i; break; }
+            }
+            const fb = document.getElementById(`fb-qcm-${idx}`);
+            if (selected !== null && selected == item.correct) {
+                score++;
+                fb.innerHTML = '✅ Bonne réponse';
+                fb.className = 'feedback correct';
+            } else {
+                fb.innerHTML = `❌ Erreur. Bonne réponse : "${item.opts[item.correct]}"`;
+                fb.className = 'feedback wrong';
+            }
+        });
+        document.getElementById('qcm-score').innerHTML = `Score : ${score} / ${currentQCM.length}`;
+    }
+
+    // ========== INIT ==========
+    window.onload = () => {
+        shuffleClassif();
+        initPyramidDragDrop();
+        loadSituation(1);
+        shuffleQCM();
+
+        document.getElementById('submit-classif').addEventListener('click', gradeClassif);
+        document.getElementById('reset-classif').addEventListener('click', shuffleClassif);
+        document.getElementById('reset-pyramid').addEventListener('click', resetPyramid);
+        document.getElementById('check-pyramid').addEventListener('click', checkPyramid);
+        document.getElementById('load-sit').addEventListener('click', () => {
+            const id = parseInt(document.getElementById('sit-id').value);
+            loadSituation(id);
+        });
+        document.getElementById('compare-sit').addEventListener('click', compareSituation);
+        document.getElementById('add-analyse-row').addEventListener('click', addAnalyseRow);
+        document.getElementById('submit-qcm').addEventListener('click', gradeQCM);
+        document.getElementById('reset-qcm').addEventListener('click', shuffleQCM);
+
+        const btns = document.querySelectorAll('.tab-btn');
+        const panes = document.querySelectorAll('.tab-pane');
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-tab');
+                panes.forEach(p => p.classList.remove('active-pane'));
+                document.getElementById(target).classList.add('active-pane');
+                btns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    };
+</script>
+</body>
+</html>
